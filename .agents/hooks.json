@@ -1,0 +1,21 @@
+{
+  "PostToolUse": [
+    {
+      "matcher": "write_file|edit_file",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"c:\\Users\\黃威齊\\ai-asset\\.agents\\hooks\\post-tool-use.mjs\"",
+          "timeout": 15
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "type": "command",
+      "command": "node \"c:\\Users\\黃威齊\\ai-asset\\.agents\\hooks\\stop-gate.mjs\"",
+      "timeout": 15
+    }
+  ]
+}
