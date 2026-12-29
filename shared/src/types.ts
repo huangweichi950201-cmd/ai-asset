@@ -69,3 +69,56 @@ export interface DashboardSummary {
   categoryBreakdown: Record<AssetCategory, number>;
   marketBreakdown: Record<MarketCode, number>;
 }
+
+export type CreateSecurityInput = Omit<SecurityHolding, "id">;
+export type UpdateSecurityInput = CreateSecurityInput;
+
+export type CreateGeneralAssetInput = Omit<GeneralAsset, "id">;
+export type UpdateGeneralAssetInput = CreateGeneralAssetInput;
+
+export type CreateLiabilityInput = Omit<LiabilityItem, "id">;
+export type UpdateLiabilityInput = CreateLiabilityInput;
+
+export interface MonthlySnapshot {
+  id: number;
+  snapshotDate: string;
+  totalAssetsTwd: number;
+  securitiesTwd: number;
+  realAndMovableTwd: number;
+  fundsAndCashTwd: number;
+  netWorthTwd: number;
+  createdAt: string;
+}
+
+export interface SnapshotAnalytics {
+  momGrowthRate: number | null;
+  maxDrawdown: number | null;
+  cagr: number | null;
+}
+
+export interface ExchangeRatesState {
+  rates: Record<CurrencyCode, number>;
+  usedFallback: Record<CurrencyCode, boolean>;
+  fetchedAt: string | null;
+}
+
+export interface DashboardResponse {
+  summary: DashboardSummary;
+  totalUnrealizedReturnRate: number | null;
+  securities: SecurityValuation[];
+  generalAssets: GeneralAssetValuation[];
+  liabilities: LiabilityItem[];
+  exchangeRates: ExchangeRatesState;
+  snapshots: MonthlySnapshot[];
+  analytics: SnapshotAnalytics;
+  lastRefreshedAt: string | null;
+}
+
+export interface AssetBackupPayload {
+  exportedAt: string;
+  version: number;
+  securities: SecurityHolding[];
+  generalAssets: GeneralAsset[];
+  liabilities: LiabilityItem[];
+  snapshots: MonthlySnapshot[];
+}

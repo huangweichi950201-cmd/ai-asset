@@ -6,8 +6,10 @@ import type {
   GeneralAssetValuation,
   LiabilityItem,
   MarketCode,
+  MonthlySnapshot,
   SecurityHolding,
-  SecurityValuation
+  SecurityValuation,
+  SnapshotAnalytics
 } from "./types.ts";
 
 export const FALLBACK_EXCHANGE_RATES: Record<CurrencyCode, number> = {
@@ -39,6 +41,20 @@ export function formatQuerySymbol(market: MarketCode, symbol: string): string {
       return `HKG:${trimmed.padStart(4, "0")}`;
     case "JP":
       return `TYO:${trimmed}`;
+    case "US":
+      return trimmed;
+  }
+}
+
+export function formatYahooSymbol(market: MarketCode, symbol: string): string {
+  const trimmed = symbol.trim().toUpperCase();
+  switch (market) {
+    case "TW":
+      return `${trimmed}.TW`;
+    case "HK":
+      return `${trimmed.padStart(4, "0")}.HK`;
+    case "JP":
+      return `${trimmed}.T`;
     case "US":
       return trimmed;
   }
@@ -193,4 +209,94 @@ export function calculateDashboardSummary(
     categoryBreakdown,
     marketBreakdown
   };
+}
+
+export function attachPortfolioShares(
+  securities: ReadonlyArray<Omit<SecurityValuation, "portfolioShare">>,
+  generalAssets: ReadonlyArray<Omit<GeneralAssetValuation, "portfolioShare">>,
+  totalAssetsTwd: number
+): {
+  securities: SecurityValuation[];
+  generalAssets: GeneralAssetValuation[];
+} {
+  const safeShare = (value: number): number =>
+    totalAssetsTwd > 0 ? value / totalAssetsTwd : 0;
+
+  return {
+    securities: securities.map((item) => ({
+      ...item,
+      portfolioShare: safeShare(item.twdMarketValue)
+    })),
+    generalAssets: generalAssets.map((item) => ({
+      ...item,
+      portfolioShare: safeShare(item.twdMarketValue)
+    }))
+  };
+}
+
+export function calculateTotalUnrealizedReturnRate(
+  securities: ReadonlyArray<Pick<SecurityValuation, "twdCost" | "twdMarketValue">>,
+  generalAssets: ReadonlyArray<Pick<GeneralAssetValuation, "twdCost" | "twdMarketValue">>
+): number | null {
+  let totalCost = 0;
+  let totalMarketValueWithCost = 0;
+
+  for (const item of [...securities, ...generalAssets]) {
+    if (item.twdCost !== null && item.twdCost > 0) {
+      totalCost += item.twdCost;
+      totalMarketValueWithCost += item.twdMarketValue;
+    }
+  }
+
+  if (totalCost <= 0) {
+    return null;
+  }
+  return (totalMarketValueWithCost - totalCost) / totalCost;
+}
+
+export function calculateSnapshotAnalytics(
+  snapshots: ReadonlyArray<MonthlySnapshot>
+): SnapshotAnalytics {
+  if (snapshots.length < 2) {
+    return { momGrowthRate: null, maxDrawdown: null, cagr: null };
+  }
+
+  const ordered = [...snapshots].sort((a, b) =>
+    a.snapshotDate.localeCompare(b.snapshotDate)
+  );
+  const latest = ordered[ordered.length - 1];
+  const prev = ordered[ordered.length - 2];
+  const first = ordered[0];
+
+  const momGrowthRate =
+    latest && prev && prev.totalAssetsTwd > 0
+      ? (latest.totalAssetsTwd - prev.totalAssetsTwd) / prev.totalAssetsTwd
+      : null;
+
+  let runningPeak = 0;
+  let maxDrawdown: number | null = null;
+  for (const snap of ordered) {
+    if (snap.totalAssetsTwd > runningPeak) {
+      runningPeak = snap.totalAssetsTwd;
+    }
+    if (runningPeak > 0) {
+      const dd = (snap.totalAssetsTwd - runningPeak) / runningPeak;
+      if (maxDrawdown === null || dd < maxDrawdown) {
+        maxDrawdown = dd;
+      }
+    }
+  }
+
+  let cagr: number | null = null;
+  if (first && latest && first.totalAssetsTwd > 0 && latest.totalAssetsTwd > 0) {
+    const startMs = Date.parse(`${first.snapshotDate}T00:00:00Z`);
+    const endMs = Date.parse(`${latest.snapshotDate}T00:00:00Z`);
+    const days = (endMs - startMs) / (1000 * 60 * 60 * 24);
+    if (Number.isFinite(days) && days >= 365) {
+      const years = days / 365;
+      cagr = (latest.totalAssetsTwd / first.totalAssetsTwd) ** (1 / years) - 1;
+    }
+  }
+
+  return { momGrowthRate, maxDrawdown, cagr };
 }
