@@ -76,20 +76,20 @@ export function LiabilitiesSection({
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-ml-outline-variant bg-ml-surface-lowest p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="font-headline text-lg font-semibold text-ml-on-surface">
             負債明細（選用）
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ml-on-surface-variant">
             記錄房貸、車貸等負債項目，系統將自動計算個人淨資產（總資產 − 總負債）。
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+          className="rounded-lg bg-ml-primary px-3.5 py-2 text-xs font-medium text-ml-on-primary transition-colors hover:bg-ml-primary-container"
         >
           + 新增負債
         </button>
@@ -98,20 +98,20 @@ export function LiabilitiesSection({
       {formOpen && (
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3"
+          className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-ml-outline-variant bg-ml-surface-low p-4 sm:grid-cols-3"
         >
-          <label className="text-xs font-medium text-slate-700">
+          <label className="text-xs font-medium text-ml-on-surface">
             負債名稱 *
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+              className="mt-1 w-full rounded-md border border-ml-outline-variant bg-ml-surface-lowest px-2.5 py-1.5 text-sm focus:border-ml-primary focus:outline-none"
               placeholder="例如：房屋貸款"
             />
           </label>
-          <label className="text-xs font-medium text-slate-700">
+          <label className="text-xs font-medium text-ml-on-surface">
             負債金額 (TWD) *
             <input
               type="number"
@@ -120,30 +120,30 @@ export function LiabilitiesSection({
               required
               value={amountTwd}
               onChange={(e) => setAmountTwd(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+              className="mt-1 w-full rounded-md border border-ml-outline-variant bg-ml-surface-lowest px-2.5 py-1.5 text-sm focus:border-ml-primary focus:outline-none"
             />
           </label>
-          <label className="text-xs font-medium text-slate-700">
+          <label className="text-xs font-medium text-ml-on-surface">
             備註
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+              className="mt-1 w-full rounded-md border border-ml-outline-variant bg-ml-surface-lowest px-2.5 py-1.5 text-sm focus:border-ml-primary focus:outline-none"
             />
           </label>
           <div className="flex items-end gap-2 sm:col-span-3">
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded-md bg-ml-primary px-4 py-1.5 text-xs font-medium text-ml-on-primary hover:bg-ml-primary-container disabled:opacity-50"
             >
               {saving ? "儲存中..." : editingId === null ? "確認新增" : "儲存變更"}
             </button>
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100"
+              className="rounded-md border border-ml-outline-variant bg-ml-surface-lowest px-3 py-1.5 text-xs text-ml-on-surface hover:bg-ml-surface-container"
             >
               取消
             </button>
@@ -154,42 +154,42 @@ export function LiabilitiesSection({
       <div className="mt-4 overflow-x-auto">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-200 text-slate-500">
-              <th className="py-2 pr-3 font-medium">負債名稱</th>
-              <th className="py-2 pr-3 text-right font-medium">金額 (TWD)</th>
-              <th className="py-2 pr-3 font-medium">備註</th>
-              <th className="py-2 text-right font-medium">操作</th>
+            <tr className="border-b border-ml-outline-variant text-ml-on-surface-variant">
+              <th className="py-2.5 pr-3 font-medium">負債名稱</th>
+              <th className="py-2.5 pr-3 text-right font-medium">金額 (TWD)</th>
+              <th className="py-2.5 pr-3 font-medium">備註</th>
+              <th className="py-2.5 text-right font-medium">操作</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-ml-surface-container">
             {items.length === 0 ? (
               <tr>
-                <td colSpan={4} className="py-6 text-center text-slate-400">
+                <td colSpan={4} className="py-6 text-center text-ml-on-surface-variant">
                   目前無負債項目
                 </td>
               </tr>
             ) : (
               items.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50">
-                  <td className="py-2.5 pr-3 font-medium text-slate-900">
+                <tr key={item.id} className="transition-colors hover:bg-ml-surface-low">
+                  <td className="py-3 pr-3 font-medium text-ml-on-surface">
                     {item.name}
                   </td>
-                  <td className="py-2.5 pr-3 text-right font-medium tabular-nums text-rose-600">
-                    {formatTwd(item.amountTwd)}
+                  <td className="py-3 pr-3 text-right font-mono font-semibold tabular-nums text-ml-negative">
+                    -{formatTwd(item.amountTwd)}
                   </td>
-                  <td className="py-2.5 pr-3 text-slate-500">{item.note}</td>
-                  <td className="py-2.5 text-right">
+                  <td className="py-3 pr-3 text-ml-on-surface-variant">{item.note}</td>
+                  <td className="py-3 text-right">
                     <button
                       type="button"
                       onClick={() => openEdit(item)}
-                      className="mr-2 text-indigo-600 hover:underline"
+                      className="mr-2 font-medium text-ml-primary hover:underline"
                     >
                       編輯
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleDelete(item.id)}
-                      className="text-rose-600 hover:underline"
+                      className="font-medium text-ml-negative hover:underline"
                     >
                       刪除
                     </button>
