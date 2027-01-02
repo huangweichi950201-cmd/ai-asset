@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { DashboardResponse } from "../../shared/src/types.ts";
-import { apiClient } from "./api/client.ts";
+import { apiClient, IS_DEMO_MODE } from "./api/client.ts";
 import {
   AssetAllocationDonut,
   MarketDistributionBar,
@@ -54,7 +54,11 @@ export function App() {
       const res = await apiClient.refreshQuotes();
       setData(res);
       setErrorMsg(null);
-      setNoticeMsg("已嘗試更新即時報價與匯率（無法抓取項目已自動採用備援值）");
+      setNoticeMsg(
+        IS_DEMO_MODE
+          ? "目前為線上展示模式，瀏覽器無法直連即時報價 API，已使用基準備援價與備援匯率"
+          : "已嘗試更新即時報價與匯率（無法抓取項目已自動採用備援值）"
+      );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "更新報價失敗");
     } finally {
@@ -69,7 +73,11 @@ export function App() {
       const res = await apiClient.loadSampleData();
       setData(res);
       setErrorMsg(null);
-      setNoticeMsg("已載入 2026-12-24 驗算範例資料（總資產 17,332,130 TWD）");
+      setNoticeMsg(
+        IS_DEMO_MODE
+          ? "已重設為 2026-12-24 驗算範例資料（含 3 期月度快照）"
+          : "已載入 2026-12-24 驗算範例資料（總資產 17,332,130 TWD）"
+      );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "載入範例資料失敗");
     } finally {
@@ -104,7 +112,7 @@ export function App() {
                   個人資產總覽
                 </h1>
                 <span className="inline-flex items-center rounded-full bg-ml-secondary-container px-2.5 py-0.5 text-xs font-medium text-ml-on-secondary-container">
-                  本機離線儲存
+                  {IS_DEMO_MODE ? "線上展示模式 · 範例資料" : "本機離線儲存"}
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-ml-on-surface-variant">
@@ -139,20 +147,26 @@ export function App() {
               disabled={loadingSample}
               className="rounded-lg border border-ml-outline-variant bg-ml-surface-lowest px-3 py-2 text-xs font-medium text-ml-on-surface transition-colors hover:bg-ml-surface-container disabled:opacity-50"
             >
-              {loadingSample ? "載入中..." : "載入驗算範例資料"}
+              {loadingSample
+                ? "載入中..."
+                : IS_DEMO_MODE
+                  ? "重設驗算範例資料"
+                  : "載入驗算範例資料"}
             </button>
-            <a
-              href="/api/export/json"
+            <button
+              type="button"
+              onClick={() => apiClient.exportJson()}
               className="rounded-lg border border-ml-outline-variant bg-ml-surface-lowest px-3 py-2 text-xs font-medium text-ml-on-surface transition-colors hover:bg-ml-surface-container"
             >
               匯出 JSON
-            </a>
-            <a
-              href="/api/export/csv"
+            </button>
+            <button
+              type="button"
+              onClick={() => apiClient.exportCsv()}
               className="rounded-lg border border-ml-outline-variant bg-ml-surface-lowest px-3 py-2 text-xs font-medium text-ml-on-surface transition-colors hover:bg-ml-surface-container"
             >
               匯出 CSV
-            </a>
+            </button>
           </div>
         </header>
 

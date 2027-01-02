@@ -33,3 +33,10 @@ npm run build
 
 - 本機資料庫檔案位於 `data/assets.db`（已由 `.gitignore` 排除）。建議定期複製備份或透過應用內「匯出 JSON」／「匯出 CSV」功能留存離線備份。
 - 初次使用空白資料庫時，可於儀表板右上角點擊「載入驗算範例資料」建立 2026-12-24 驗算基準配置。
+
+## 5. 線上純前端 Demo 展示版（期末作業／評分連結）
+
+專案支援以 `npm run build:demo` 建置純前端靜態展示版（開啟 `VITE_DEMO_MODE=true`），會自動載入 `2026-12-24` 驗算範例資料與 3 期月度快照，並將所有增刪改操作存於檢視者瀏覽器的 `localStorage`，不會接觸本機 `data/assets.db`。
+
+- **Vercel 部署**：直接匯入此 GitHub 倉庫即可，專案已附 [vercel.json](../vercel.json)（自動使用 `npm run build:demo` 與 `dist/web`）。
+- **GitHub Pages 部署**：專案已附 [.github/workflows/deploy-demo.yml](../.github/workflows/deploy-demo.yml)；推送後於 GitHub 倉庫「Settings → Pages → Source」選擇 **GitHub Actions** 即可自動產生公開網址。

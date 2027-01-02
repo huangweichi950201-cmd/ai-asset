@@ -11,6 +11,9 @@ import type {
   UpdateLiabilityInput,
   UpdateSecurityInput
 } from "../../../shared/src/types.ts";
+import { demoStore } from "./demoStore.ts";
+
+export const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -51,7 +54,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export const apiClient = {
+const httpClient = {
   getDashboard: () => requestJson<DashboardResponse>("/api/dashboard"),
   refreshQuotes: () =>
     requestJson<DashboardResponse>("/api/quotes/refresh", { method: "POST" }),
@@ -103,5 +106,14 @@ export const apiClient = {
       body: JSON.stringify({ snapshotDate })
     }),
   deleteSnapshot: (id: number) =>
-    requestJson<void>(`/api/snapshots/${id}`, { method: "DELETE" })
+    requestJson<void>(`/api/snapshots/${id}`, { method: "DELETE" }),
+
+  exportJson: () => {
+    window.location.assign("/api/export/json");
+  },
+  exportCsv: () => {
+    window.location.assign("/api/export/csv");
+  }
 };
+
+export const apiClient = IS_DEMO_MODE ? demoStore : httpClient;
